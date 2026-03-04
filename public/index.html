@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bridge AI - AI 算力出海平台</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .gradient-bg {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+  <!-- 导航栏 -->
+  <nav class="gradient-bg text-white shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 py-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <span class="text-3xl">🌉</span>
+          <h1 class="text-2xl font-bold">Bridge AI</h1>
+        </div>
+        <div class="space-x-4">
+          <a href="#features" class="hover:opacity-80">功能</a>
+          <a href="#pricing" class="hover:opacity-80">价格</a>
+          <a href="#docs" class="hover:opacity-80">文档</a>
+          <a href="/dashboard" class="bg-white text-purple-600 px-4 py-2 rounded-lg font-semibold hover:bg-gray-100">管理后台</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero 区域 -->
+  <section class="gradient-bg text-white py-20">
+    <div class="max-w-7xl mx-auto px-4 text-center">
+      <h2 class="text-5xl font-bold mb-6">连接中国 AI 算力与世界</h2>
+      <p class="text-xl mb-8 opacity-90">
+        为海外开发者提供稳定、高速的 Kimi、GLM、Qwen 等中国顶级 AI 模型 API 服务
+      </p>
+      <div class="space-x-4">
+        <a href="/dashboard" class="bg-white text-purple-600 px-8 py-3 rounded-lg font-semibold text-lg hover:bg-gray-100 inline-block">
+          免费开始
+        </a>
+        <a href="#docs" class="border-2 border-white px-8 py-3 rounded-lg font-semibold text-lg hover:bg-white hover:text-purple-600 inline-block">
+          查看文档
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 功能特性 -->
+  <section id="features" class="py-20">
+    <div class="max-w-7xl mx-auto px-4">
+      <h2 class="text-3xl font-bold text-center mb-12">核心功能</h2>
+      <div class="grid md:grid-cols-3 gap-8">
+        <div class="bg-white p-6 rounded-xl shadow-md">
+          <div class="text-4xl mb-4">🔑</div>
+          <h3 class="text-xl font-semibold mb-2">多租户管理</h3>
+          <p class="text-gray-600">完善的租户体系，每个客户独立的 API Key 和用量统计</p>
+        </div>
+        <div class="bg-white p-6 rounded-xl shadow-md">
+          <div class="text-4xl mb-4">⚡</div>
+          <h3 class="text-xl font-semibold mb-2">高速稳定</h3>
+          <p class="text-gray-600">阿里云全球加速，99.9% SLA 保障，海外访问无压力</p>
+        </div>
+        <div class="bg-white p-6 rounded-xl shadow-md">
+          <div class="text-4xl mb-4">💰</div>
+          <h3 class="text-xl font-semibold mb-2">灵活计费</h3>
+          <p class="text-gray-600">按量付费，透明计价，支持多种支付方式</p>
+        </div>
+        <div class="bg-white p-6 rounded-xl shadow-md">
+          <div class="text-4xl mb-4">🔒</div>
+          <h3 class="text-xl font-semibold mb-2">安全可靠</h3>
+          <p class="text-gray-600">企业级安全防护，数据加密传输，合规运营</p>
+        </div>
+        <div class="bg-white p-6 rounded-xl shadow-md">
+          <div class="text-4xl mb-4">📊</div>
+          <h3 class="text-xl font-semibold mb-2">实时监控</h3>
+          <p class="text-gray-600">详细的用量统计和账单，随时掌握消费情况</p>
+        </div>
+        <div class="bg-white p-6 rounded-xl shadow-md">
+          <div class="text-4xl mb-4">🌐</div>
+          <h3 class="text-xl font-semibold mb-2">OpenAI 兼容</h3>
+          <p class="text-gray-600">完全兼容 OpenAI API 格式，无缝迁移现有应用</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 支持模型 -->
+  <section class="py-20 bg-gray-100">
+    <div class="max-w-7xl mx-auto px-4">
+      <h2 class="text-3xl font-bold text-center mb-12">支持的模型</h2>
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="bg-white p-6 rounded-xl shadow-md text-center">
+          <h3 class="text-2xl font-bold text-purple-600 mb-2">Kimi</h3>
+          <p class="text-gray-600 mb-4">月之暗面</p>
+          <p class="text-sm text-gray-500">moonshot-v1-8k/32k/128k</p>
+          <p class="text-lg font-semibold mt-4">$0.012 / 1K tokens</p>
+        </div>
+        <div class="bg-white p-6 rounded-xl shadow-md text-center">
+          <h3 class="text-2xl font-bold text-blue-600 mb-2">GLM-4</h3>
+          <p class="text-gray-600 mb-4">智谱 AI</p>
+          <p class="text-sm text-gray-500">glm-4 / glm-3-turbo</p>
+          <p class="text-lg font-semibold mt-4">$0.01 / 1K tokens</p>
+        </div>
+        <div class="bg-white p-6 rounded-xl shadow-md text-center">
+          <h3 class="text-2xl font-bold text-orange-600 mb-2">Qwen</h3>
+          <p class="text-gray-600 mb-4">阿里云</p>
+          <p class="text-sm text-gray-500">qwen-turbo / qwen-plus</p>
+          <p class="text-lg font-semibold mt-4">$0.008 / 1K tokens</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- API 示例 -->
+  <section id="docs" class="py-20">
+    <div class="max-w-7xl mx-auto px-4">
+      <h2 class="text-3xl font-bold text-center mb-12">快速开始</h2>
+      <div class="bg-gray-900 text-white rounded-xl p-8 overflow-x-auto">
+        <pre class="text-sm"><code><span class="text-gray-500"># 1. 获取 API Key（在管理后台申请）</span>
+API_KEY="bridge_xxxxxxxxxxxxxxxxxxxxxxxx"
+
+<span class="text-gray-500"># 2. 调用 Kimi 模型</span>
+curl https://api.bridge.ai/v1/chat/completions \
+  -H "Authorization: Bearer $API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "kimi-chat",
+    "messages": [
+      {"role": "user", "content": "Hello!"}
+    ]
+  }'
+
+<span class="text-gray-500"># 3. 调用 GLM 模型</span>
+curl https://api.bridge.ai/v1/chat/completions \
+  -H "Authorization: Bearer $API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "glm-4",
+    "messages": [
+      {"role": "user", "content": "你好"}
+    ]
+  }'</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-gray-800 text-white py-8">
+    <div class="max-w-7xl mx-auto px-4 text-center">
+      <p>&copy; 2026 Bridge AI. All rights reserved.</p>
+      <p class="text-gray-400 text-sm mt-2">连接中国 AI 算力与世界 🌉</p>
+    </div>
+  </footer>
+
+  <script>
+    // 简单的健康检查
+    fetch('/health')
+      .then(r => r.json())
+      .then(data => console.log('Bridge AI Status:', data))
+      .catch(e => console.error('Health check failed:', e));
+  </script>
+</body>
+</html>

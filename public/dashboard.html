@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bridge AI - 管理后台</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+</head>
+<body class="bg-gray-100">
+  <div id="app" class="min-h-screen">
+    <!-- 侧边栏 -->
+    <div class="flex">
+      <aside class="w-64 bg-white shadow-lg min-h-screen fixed">
+        <div class="p-6 border-b">
+          <h1 class="text-2xl font-bold text-purple-600">🌉 Bridge AI</h1>
+          <p class="text-sm text-gray-500 mt-1">管理后台</p>
+        </div>
+        <nav class="p-4 space-y-2">
+          <a @click="currentTab = 'overview'" :class="{'bg-purple-100 text-purple-600': currentTab === 'overview'}" class="block px-4 py-2 rounded-lg cursor-pointer hover:bg-gray-100">📊 概览</a>
+          <a @click="currentTab = 'tenants'" :class="{'bg-purple-100 text-purple-600': currentTab === 'tenants'}" class="block px-4 py-2 rounded-lg cursor-pointer hover:bg-gray-100">👥 租户管理</a>
+          <a @click="currentTab = 'apikeys'" :class="{'bg-purple-100 text-purple-600': currentTab === 'apikeys'}" class="block px-4 py-2 rounded-lg cursor-pointer hover:bg-gray-100">🔑 API Keys</a>
+          <a @click="currentTab = 'billing'" :class="{'bg-purple-100 text-purple-600': currentTab === 'billing'}" class="block px-4 py-2 rounded-lg cursor-pointer hover:bg-gray-100">💰 账单</a>
+          <a @click="currentTab = 'models'" :class="{'bg-purple-100 text-purple-600': currentTab === 'models'}" class="block px-4 py-2 rounded-lg cursor-pointer hover:bg-gray-100">🤖 模型配置</a>
+        </nav>
+      </aside>
+
+      <!-- 主内容区 -->
+      <main class="ml-64 flex-1 p-8">
+        <!-- 概览 -->
+        <div v-if="currentTab === 'overview'">
+          <h2 class="text-3xl font-bold mb-6">📊 系统概览</h2>
+          <div class="grid md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white p-6 rounded-xl shadow">
+              <p class="text-gray-500 text-sm">租户数</p>
+              <p class="text-3xl font-bold text-purple-600">{{ stats.tenants || 0 }}</p>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow">
+              <p class="text-gray-500 text-sm">API Keys</p>
+              <p class="text-3xl font-bold text-blue-600">{{ stats.apiKeys || 0 }}</p>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow">
+              <p class="text-gray-500 text-sm">活跃模型</p>
+              <p class="text-3xl font-bold text-green-600">{{ stats.models || 0 }}</p>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow">
+              <p class="text-gray-500 text-sm">今日请求</p>
+              <p class="text-3xl font-bold text-orange-600">{{ stats.requestsToday || 0 }}</p>
+            </div>
+          </div>
+
+          <div class="bg-white p-6 rounded-xl shadow">
+            <h3 class="text-xl font-bold mb-4">🚀 快速开始</h3>
+            <ol class="space-y-3 text-gray-600">
+              <li>1️⃣ 在「租户管理」中创建新客户</li>
+              <li>2️⃣ 在「API Keys」中为客户生成 API Key</li>
+              <li>3️⃣ 将 API Key 交给客户，开始使用</li>
+              <li>4️⃣ 在「账单」中查看消费情况</li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- 租户管理 -->
+        <div v-if="currentTab === 'tenants'">
+          <div class="flex justify-between items-center mb-6">
+            <h2 class="text-3xl font-bold">👥 租户管理</h2>
+            <button @click="showNewTenantModal = true" class="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700">+ 新建租户</button>
+          </div>
+
+          <div class="bg-white rounded-xl shadow overflow-hidden">
+            <table class="w-full">
+              <thead class="bg-gray-50">
+                <tr>
+                  <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">名称</th>
+                  <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">邮箱</th>
+                  <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">公司</th>
+                  <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">API Keys</th>
+                  <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">状态</th>
+                  <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">创建时间</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="tenant in tenants" :key="tenant.id" class="border-t">
+                  <td class="px-6 py-4">{{ tenant.name }}</td>
+                  <td class="px-6 py-4">{{ tenant.email }}</td>
+                  <td class="px-6 py-4">{{ tenant.company || '-' }}</td>
+                  <td class="px-6 py-4">{{ tenant.api_key_count }}</td>
+                  <td class="px-6 py-4">
+                    <span :class="tenant.status === 'active' ? 'bg-green-100 text-green-600' : 'bg-gray-100 text-gray-600'" class="px-2 py-1 rounded text-sm">
+                      {{ tenant.status }}
+                    </span>
+                  </td>
+                  <td class="px-6 py-4 text-sm text-gray-500">{{ formatDate(tenant.created_at) }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- API Keys -->
+        <div v-if="currentTab === 'apikeys'">
+          <div class="flex justify-between items-center mb-6">
+            <h2 class="text-3xl font-bold">🔑 API Keys</h2>
+            <button @click="showNewApiKeyModal = true" class="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700">+ 新建 API Key</button>
+          </div>
+
+          <div class="bg-white rounded-xl shadow overflow-hidden">
+            <table class="w-full">
+              <thead class="bg-gray-50">
+                <tr>
+                  <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">Key</th>
+                  <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">租户</th>
+                  <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">配额</th>
+                  <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">已用</th>
+                  <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">状态</th>
+                  <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="key in apiKeys" :key="key.id" class="border-t">
+                  <td class="px-6 py-4 font-mono text-sm">{{ key.key }}</td>
+                  <td class="px-6 py-4">{{ key.tenant_name }}</td>
+                  <td class="px-6 py-4">{{ formatNumber(key.quota_monthly) }}</td>
+                  <td class="px-6 py-4">
+                    <div class="flex items-center space-x-2">
+                      <div class="w-24 bg-gray-200 rounded-full h-2">
+                        <div class="bg-purple-600 h-2 rounded-full" :style="{width: key.usage_percent + '%'}"></div>
+                      </div>
+                      <span class="text-sm">{{ key.usage_percent }}%</span>
+                    </div>
+                  </td>
+                  <td class="px-6 py-4">
+                    <span :class="key.status === 'active' ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'" class="px-2 py-1 rounded text-sm">
+                      {{ key.status }}
+                    </span>
+                  </td>
+                  <td class="px-6 py-4 space-x-2">
+                    <button @click="copyApiKey(key.key)" class="text-blue-600 hover:text-blue-800">📋</button>
+                    <button @click="toggleApiKey(key)" class="text-orange-600 hover:text-orange-800">
+                      {{ key.status === 'active' ? '🚫' : '✅' }}
+                    </button>
+                    <button @click="deleteApiKey(key.id)" class="text-red-600 hover:text-red-800">🗑️</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 账单 -->
+        <div v-if="currentTab === 'billing'">
+          <h2 class="text-3xl font-bold mb-6">💰 账单统计</h2>
+          <div class="bg-white rounded-xl shadow overflow-hidden">
+            <table class="w-full">
+              <thead class="bg-gray-50">
+                <tr>
+                  <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">租户</th>
+                  <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">邮箱</th>
+                  <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">总 Token</th>
+                  <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">总费用</th>
+                  <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">活跃天数</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="bill in billing" :key="bill.tenant_name" class="border-t">
+                  <td class="px-6 py-4">{{ bill.tenant_name }}</td>
+                  <td class="px-6 py-4">{{ bill.tenant_email }}</td>
+                  <td class="px-6 py-4 font-mono">{{ formatNumber(bill.total_tokens) }}</td>
+                  <td class="px-6 py-4 font-bold text-green-600">${{ bill.total_cost?.toFixed(2) || '0.00' }}</td>
+                  <td class="px-6 py-4">{{ bill.days_active }} 天</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 模型配置 -->
+        <div v-if="currentTab === 'models'">
+          <h2 class="text-3xl font-bold mb-6">🤖 模型配置</h2>
+          <div class="bg-white rounded-xl shadow overflow-hidden">
+            <table class="w-full">
+              <thead class="bg-gray-50">
+                <tr>
+                  <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">模型名称</th>
+                  <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">提供商</th>
+                  <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">价格 (/1K tokens)</th>
+                  <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">状态</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="model in models" :key="model.id" class="border-t">
+                  <td class="px-6 py-4 font-mono">{{ model.name }}</td>
+                  <td class="px-6 py-4">{{ model.provider }}</td>
+                  <td class="px-6 py-4">${{ model.price_per_1k_tokens }}</td>
+                  <td class="px-6 py-4">
+                    <span :class="model.status === 'active' ? 'bg-green-100 text-green-600' : 'bg-gray-100 text-gray-600'" class="px-2 py-1 rounded text-sm">
+                      {{ model.status }}
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- 新建租户弹窗 -->
+    <div v-if="showNewTenantModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+      <div class="bg-white rounded-xl p-6 w-96">
+        <h3 class="text-xl font-bold mb-4">新建租户</h3>
+        <input v-model="newTenant.name" placeholder="名称" class="w-full border rounded-lg px-4 py-2 mb-3">
+        <input v-model="newTenant.email" placeholder="邮箱" class="w-full border rounded-lg px-4 py-2 mb-3">
+        <input v-model="newTenant.company" placeholder="公司（可选）" class="w-full border rounded-lg px-4 py-2 mb-4">
+        <div class="flex justify-end space-x-2">
+          <button @click="showNewTenantModal = false" class="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg">取消</button>
+          <button @click="createTenant" class="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700">创建</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 新建 API Key 弹窗 -->
+    <div v-if="showNewApiKeyModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+      <div class="bg-white rounded-xl p-6 w-96">
+        <h3 class="text-xl font-bold mb-4">新建 API Key</h3>
+        <select v-model="newApiKey.tenant_id" class="w-full border rounded-lg px-4 py-2 mb-3">
+          <option value="">选择租户</option>
+          <option v-for="t in tenants" :key="t.id" :value="t.id">{{ t.name }}</option>
+        </select>
+        <input v-model="newApiKey.name" placeholder="名称（可选）" class="w-full border rounded-lg px-4 py-2 mb-3">
+        <input v-model.number="newApiKey.quota_monthly" type="number" placeholder="月度配额" class="w-full border rounded-lg px-4 py-2 mb-3">
+        <div class="flex justify-end space-x-2">
+          <button @click="showNewApiKeyModal = false" class="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg">取消</button>
+          <button @click="createApiKey" class="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700">创建</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- API Key 复制成功提示 -->
+    <div v-if="copySuccess" class="fixed bottom-4 right-4 bg-green-600 text-white px-6 py-3 rounded-lg shadow-lg">
+      ✅ 已复制到剪贴板
+    </div>
+  </div>
+
+  <script>
+    const { createApp } = Vue;
+
+    createApp({
+      data() {
+        return {
+          currentTab: 'overview',
+          stats: {},
+          tenants: [],
+          apiKeys: [],
+          billing: [],
+          models: [],
+          showNewTenantModal: false,
+          showNewApiKeyModal: false,
+          copySuccess: false,
+          newTenant: { name: '', email: '', company: '' },
+          newApiKey: { tenant_id: '', name: '', quota_monthly: 10000 }
+        };
+      },
+      mounted() {
+        this.loadStats();
+        this.loadTenants();
+        this.loadApiKeys();
+        this.loadBilling();
+        this.loadModels();
+      },
+      methods: {
+        async loadStats() {
+          try {
+            const res = await fetch('/gateway/status');
+            const data = await res.json();
+            this.stats = data.stats;
+          } catch (e) {
+            console.error('Failed to load stats:', e);
+          }
+        },
+        async loadTenants() {
+          try {
+            const res = await fetch('/dashboard/tenants');
+            const data = await res.json();
+            this.tenants = data.data;
+          } catch (e) {
+            console.error('Failed to load tenants:', e);
+          }
+        },
+        async loadApiKeys() {
+          try {
+            const res = await fetch('/dashboard/api-keys');
+            const data = await res.json();
+            this.apiKeys = data.data;
+          } catch (e) {
+            console.error('Failed to load API keys:', e);
+          }
+        },
+        async loadBilling() {
+          try {
+            const res = await fetch('/dashboard/billing');
+            const data = await res.json();
+            this.billing = data.data;
+          } catch (e) {
+            console.error('Failed to load billing:', e);
+          }
+        },
+        async loadModels() {
+          try {
+            const res = await fetch('/dashboard/models');
+            const data = await res.json();
+            this.models = data.data;
+          } catch (e) {
+            console.error('Failed to load models:', e);
+          }
+        },
+        async createTenant() {
+          try {
+            await fetch('/dashboard/tenants', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(this.newTenant)
+            });
+            this.showNewTenantModal = false;
+            this.newTenant = { name: '', email: '', company: '' };
+            this.loadTenants();
+            this.loadStats();
+          } catch (e) {
+            alert('创建失败：' + e.message);
+          }
+        },
+        async createApiKey() {
+          try {
+            const res = await fetch('/dashboard/api-keys', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(this.newApiKey)
+            });
+            const data = await res.json();
+            if (data.success) {
+              alert('API Key 创建成功！\n\n' + data.data.key + '\n\n请妥善保存，这是唯一一次显示！');
+              this.showNewApiKeyModal = false;
+              this.newApiKey = { tenant_id: '', name: '', quota_monthly: 10000 };
+              this.loadApiKeys();
+              this.loadStats();
+            }
+          } catch (e) {
+            alert('创建失败：' + e.message);
+          }
+        },
+        async toggleApiKey(key) {
+          const newStatus = key.status === 'active' ? 'inactive' : 'active';
+          await fetch(`/dashboard/api-keys/${key.id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: newStatus })
+          });
+          this.loadApiKeys();
+        },
+        async deleteApiKey(id) {
+          if (confirm('确定要删除这个 API Key 吗？')) {
+            await fetch(`/dashboard/api-keys/${id}`, { method: 'DELETE' });
+            this.loadApiKeys();
+            this.loadStats();
+          }
+        },
+        copyApiKey(key) {
+          navigator.clipboard.writeText(key);
+          this.copySuccess = true;
+          setTimeout(() => this.copySuccess = false, 2000);
+        },
+        formatDate(date) {
+          return new Date(date).toLocaleDateString('zh-CN');
+        },
+        formatNumber(num) {
+          return num?.toLocaleString() || '0';
+        }
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>
